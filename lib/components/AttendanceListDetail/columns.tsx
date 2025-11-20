@@ -25,5 +25,8 @@ export const columns: ColumnDef<AttendanceDayDetail>[] = [
     accessorKey:"hours",
     header: "Giờ Làm"
   },
-
+  {
+    accessorKey:"note",
+    header: "Ghi Chú"
+  },
 ]

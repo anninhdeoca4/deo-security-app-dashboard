@@ -1,12 +1,10 @@
 "use client"
-
 import {
   ColumnDef,
   flexRender,
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-
 import {
   Table,
   TableBody,
@@ -30,6 +28,14 @@ export function DataTable<TData, TValue>({
     columns,
     getCoreRowModel: getCoreRowModel(),
   })
+
+  // Hàm helper để hiển thị "-" cho giá trị null/undefined
+  const displayValue = (value: any) => {
+    if (value === null || value === undefined || value === "") {
+      return "-"
+    }
+    return value
+  }
 
   return (
     <div className="overflow-hidden rounded-md border">
@@ -59,11 +65,17 @@ export function DataTable<TData, TValue>({
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
               >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
+                {row.getVisibleCells().map((cell) => {
+                  const cellValue = flexRender(
+                    cell.column.columnDef.cell, 
+                    cell.getContext()
+                  )
+                  return (
+                    <TableCell key={cell.id}>
+                      {displayValue(cellValue)}
+                    </TableCell>
+                  )
+                })}
               </TableRow>
             ))
           ) : (

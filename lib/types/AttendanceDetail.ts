@@ -8,7 +8,8 @@ export interface AttendanceDayDetail {
 }
 
 export interface AttendanceDetail {
-    empId: string;
+    msht: string;
+    msnv: string;   
     fullName: string;
     position: string;
     department: string;

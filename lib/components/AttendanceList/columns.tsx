@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { Attendance } from "@/lib/types/Attendance"
 import { ColumnDef } from "@tanstack/react-table"
+import { debug } from "console"
 import { Eye } from "lucide-react"
 import Link from "next/link"
 
@@ -13,8 +14,12 @@ import Link from "next/link"
 
 export const columns: ColumnDef<Attendance>[] = [
   {
-    accessorKey: "code",
+    accessorKey: "msht",
     header: "MS HT",
+  },
+  {
+    accessorKey: "msnv",
+    header: "MS NV",
   },
   {
     accessorKey: "fullName",
@@ -53,9 +58,9 @@ export const columns: ColumnDef<Attendance>[] = [
     header: "CHI TIẾT",
     cell: ({ row }) => {
       const attendance = row.original
-
+      
       return (
-        <Link href={`/detail/${attendance.code}?month=${attendance.month}&year=${attendance.year}`}>
+        <Link href={`/detail/${attendance.msht}?month=${attendance.month}&year=${attendance.year}`}>
           <Button variant="ghost" size="sm">
             <Eye className="h-4 w-4" />
           </Button>

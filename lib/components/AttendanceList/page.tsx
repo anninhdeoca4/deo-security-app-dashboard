@@ -31,10 +31,10 @@ export default function AttendanceListPage() {
   };
 
   // TẢI FILE EXCEL – ĐÃ FIX LỖI createObjectURL
-  const handleExportExcel = async () => {
+  const handleExportExcel = async (isSimplify: boolean) => {
     setExportLoading(true);
     try {
-      const blob: Blob = await attendanceService.exportAttendanceExcel(selectedMonth, selectedYear);
+      const blob: Blob = await attendanceService.exportAttendanceExcel(selectedMonth, selectedYear, isSimplify);
 
       // Tạo link tải về
       const url = window.URL.createObjectURL(blob);
@@ -88,7 +88,7 @@ export default function AttendanceListPage() {
           />
 
           <Button
-            onClick={handleExportExcel}
+            onClick={() => handleExportExcel(true)}
             disabled={exportLoading || loading}
             className="bg-green-600 hover:bg-green-700 text-white font-medium shadow-lg"
             size="default"
@@ -102,6 +102,24 @@ export default function AttendanceListPage() {
               <>
                 <FileSpreadsheet className="w-4 h-4 mr-2" />
                 Tải Excel
+              </>
+            )}
+          </Button>
+          <Button
+            onClick={() => handleExportExcel(false)}
+            disabled={exportLoading || loading}
+            className="bg-yellow-600 hover:bg-yellow-700 text-white font-medium shadow-lg"
+            size="default"
+          >
+            {exportLoading ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                Đang tạo...
+              </>
+            ) : (
+              <>
+                <FileSpreadsheet className="w-4 h-4 mr-2" />
+                Tải Excel theo giờ
               </>
             )}
           </Button>

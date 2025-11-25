@@ -21,9 +21,9 @@ class AttendanceService {
   }
 
   // TẢI FILE EXCEL – TRẢ VỀ BLOB THẬT (không còn lỗi createObjectURL)
-  async exportAttendanceExcel(month: number, year: number): Promise<Blob> {
+  async exportAttendanceExcel(month: number, year: number, isSimplify: boolean): Promise<Blob> {
     const response = await apiService.get<Blob>(
-      `/Attendance/monthly/export-full?month=${month}&year=${year}`,
+      `/Attendance/monthly/export-full?month=${month}&year=${year}&isSimplify=${isSimplify}`,
       {
         responseType: "blob", // bắt buộc để nhận file
       }

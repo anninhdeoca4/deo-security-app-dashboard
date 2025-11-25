@@ -1,5 +1,6 @@
 export interface Attendance {
-    code: string;
+    msht: string;
+    msnv: string;
     fullName: string;
     department: string;
     location: string;

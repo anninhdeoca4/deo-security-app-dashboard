@@ -1,18 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { attendanceService } from "@/lib/services/attendanceService";
-import { DataTable } from "./data-table";
-import { columns } from "./columns";
 import { AttendanceDetail } from "@/lib/types/AttendanceDetail";
 import { Loader2, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { columns } from "./columns";
+import { DataTable } from "./data-table";
 
-export default function AttendanceListDetail() {
+interface AttendanceListDetailProps {
+  code?: string;
+  month?: number;
+  year?: number;
+}
+
+export default function Page({ 
+  code: propCode, 
+  month: propMonth, 
+  year: propYear 
+}: AttendanceListDetailProps = {}) {
   const router = useRouter();
-  const pathname = usePathname();
 
   const [code, setCode] = useState<string>("");
   const [month, setMonth] = useState<number>(0);
@@ -22,9 +31,18 @@ export default function AttendanceListDetail() {
   const [error, setError] = useState<string | null>(null);
   const [exportLoading, setExportLoading] = useState(false);
 
-  // Lấy param trực tiếp từ URL
+  // Lấy param từ props hoặc URL
   useEffect(() => {
     try {
+      // Ưu tiên props trước
+      if (propCode && propMonth && propYear) {
+        setCode(propCode);
+        setMonth(propMonth);
+        setYear(propYear);
+        return;
+      }
+
+      // Fallback: lấy từ URL
       const url = new URL(window.location.href);
       const pathSegments = url.pathname.split("/").filter(Boolean);
       const mshtFromPath = pathSegments[1]; // /detail/DC3456
@@ -45,9 +63,9 @@ export default function AttendanceListDetail() {
       setError("URL không hợp lệ");
       setLoading(false);
     }
-  }, [pathname]);
+  }, [propCode, propMonth, propYear]);
 
-  // Fetch dữ liệu khi param sẵn sàng
+  // Fetch dữ liệu
   useEffect(() => {
     if (!code || !month || !year) return;
 

@@ -28,36 +28,69 @@ function LocationMapModal({
   const osmUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${longitude-0.01},${latitude-0.01},${longitude+0.01},${latitude+0.01}&layer=mapnik&marker=${latitude},${longitude}`;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="flex justify-between items-center p-4 border-b">
-          <div>
-            <h3 className="text-lg font-semibold">
-              Vị trí {type === "checkIn" ? "Chấm vào" : "Chấm ra"}
-            </h3>
-            <p className="text-sm text-gray-600 mt-1">
-              {day && `Ngày ${day}`}
-              {type === "checkIn" && checkIn && checkIn !== "-" && ` | Giờ vào: ${checkIn}`}
-              {type === "checkOut" && checkOut && checkOut !== "-" && ` | Giờ ra: ${checkOut}`}
-            </p>
+    <div 
+      className="fixed inset-0 bg-gradient-to-br from-slate-900/60 via-slate-800/60 to-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200"
+      onClick={onClose}
+    >
+      <div 
+        className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto flex flex-col animate-in zoom-in-95 duration-300"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className={`relative ${type === "checkIn" ? "bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent" : "bg-gradient-to-r from-rose-500/10 via-pink-500/5 to-transparent"} p-6 border-b border-gray-100`}>
+          <div className="flex justify-between items-start">
+            <div className="flex-1">
+              <div className="flex items-center gap-3 mb-2">
+                <div className={`p-2.5 ${type === "checkIn" ? "bg-emerald-100" : "bg-rose-100"} rounded-xl`}>
+                  <MapPin className={`w-5 h-5 ${type === "checkIn" ? "text-emerald-600" : "text-rose-600"}`} />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-gray-900">
+                    Vị trí {type === "checkIn" ? "Chấm vào" : "Chấm ra"}
+                  </h3>
+                  <div className="flex items-center gap-3 mt-1 text-sm text-gray-600">
+                    {day && (
+                      <span className="flex items-center gap-1.5 font-medium">
+                        <span className="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                        Ngày {day}
+                      </span>
+                    )}
+                    {type === "checkIn" && checkIn && checkIn !== "-" && (
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Giờ vào: <span className="font-semibold text-emerald-700">{checkIn}</span>
+                      </span>
+                    )}
+                    {type === "checkOut" && checkOut && checkOut !== "-" && (
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                        Giờ ra: <span className="font-semibold text-rose-700">{checkOut}</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button 
+              onClick={onClose} 
+              className="text-gray-400 hover:text-gray-700 hover:bg-gray-100 p-2 rounded-xl transition-all duration-200 hover:rotate-90"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
-          <button 
-            onClick={onClose} 
-            className="text-gray-500 hover:text-gray-700 p-1 hover:bg-gray-100 rounded transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
 
-        <div className="flex-1 relative">
+        {/* Map Container */}
+        <div className="relative bg-gray-50" style={{ height: '380px' }}>
           {!mapLoaded && (
-            <div className="absolute inset-0 flex items-center justify-center bg-gray-50">
-              <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 z-10">
+              <Loader2 className={`w-10 h-10 animate-spin ${type === "checkIn" ? "text-emerald-600" : "text-rose-600"} mb-3`} />
+              <p className="text-sm text-gray-500 font-medium">Đang tải bản đồ...</p>
             </div>
           )}
           <iframe
             src={osmUrl}
-            className="w-full h-full min-h-[400px]"
+            className="w-full h-full"
             style={{ border: 0 }}
             allowFullScreen
             loading="lazy"
@@ -65,31 +98,39 @@ function LocationMapModal({
           />
         </div>
 
-        <div className="p-4 border-t bg-gray-50">
-          <div className="flex items-center justify-between text-sm flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-blue-600 flex-shrink-0" />
-              <span className="text-gray-700">
-                Tọa độ: {latitude.toFixed(6)}, {longitude.toFixed(6)}
-              </span>
+        {/* Footer */}
+        <div className="p-5 border-t border-gray-100 bg-gradient-to-br from-gray-50 to-white">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            {/* Coordinates */}
+            <div className="flex items-center gap-3 px-4 py-2.5 bg-white rounded-xl border border-gray-200 shadow-sm">
+              <MapPin className={`w-4 h-4 ${type === "checkIn" ? "text-emerald-600" : "text-rose-600"} flex-shrink-0`} />
+              <div className="flex flex-col">
+                <span className="text-xs text-gray-500 font-medium">Tọa độ GPS</span>
+                <span className="text-sm font-mono font-semibold text-gray-800">
+                  {latitude.toFixed(6)}, {longitude.toFixed(6)}
+                </span>
+              </div>
             </div>
-            <div className="flex gap-2">
+
+            {/* Quick Links */}
+            <div className="flex gap-3">
               <a
                 href={`https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}&zoom=17`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:text-blue-800 font-medium"
+                className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-all duration-200 shadow-sm hover:shadow-md hover:scale-105"
               >
-                Mở OpenStreetMap →
+                <MapPin className="w-4 h-4" />
+                OpenStreetMap
               </a>
-              <span className="text-gray-400">|</span>
               <a
                 href={`https://www.google.com/maps?q=${latitude},${longitude}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-green-600 hover:text-green-800 font-medium"
+                className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-all duration-200 shadow-sm hover:shadow-md hover:scale-105"
               >
-                Google Maps →
+                <MapPin className="w-4 h-4" />
+                Google Maps
               </a>
             </div>
           </div>
@@ -196,32 +237,42 @@ function ViewCheckOutLocationButton({ row }: { row: any }) {
 export const columns: ColumnDef<AttendanceDayDetail>[] = [
   {
     accessorKey: "day",
-    header: "Ngày",
+    header: () => <div className="font-semibold text-gray-700">Ngày</div>,
   },
   {
     accessorKey: "checkIn",
-    header: "Giờ Vào Ca",
+    header: () => <div className="font-semibold text-gray-700">Giờ Vào Ca</div>,
   },
   {
     id: "checkInLocation",
-    header: () => <div className="text-center">Vị trí Vào</div>,
+    header: () => (
+      <div className="flex items-center justify-center gap-1.5 font-semibold text-gray-700">
+        <MapPin className="w-4 h-4 text-emerald-600" />
+        <span>Vị trí Vào</span>
+      </div>
+    ),
     cell: ({ row }) => <ViewCheckInLocationButton row={row} />,
   },
   {
     accessorKey: "checkOut",
-    header: "Giờ Ra Ca",
+    header: () => <div className="font-semibold text-gray-700">Giờ Ra Ca</div>,
   },
   {
     id: "checkOutLocation",
-    header: () => <div className="text-center">Vị trí Ra</div>,
+    header: () => (
+      <div className="flex items-center justify-center gap-1.5 font-semibold text-gray-700">
+        <MapPin className="w-4 h-4 text-rose-600" />
+        <span>Vị trí Ra</span>
+      </div>
+    ),
     cell: ({ row }) => <ViewCheckOutLocationButton row={row} />,
   },
   {
     accessorKey: "hours",
-    header: "Giờ Làm",
+    header: () => <div className="font-semibold text-gray-700">Giờ Làm</div>,
   },
   {
     accessorKey: "note",
-    header: "Ghi Chú",
+    header: () => <div className="font-semibold text-gray-700">Ghi Chú</div>,
   },
 ];

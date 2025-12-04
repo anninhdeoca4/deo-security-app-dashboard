@@ -1,0 +1,14 @@
+export interface Employee {
+    msht: string;
+    msnv: string;
+    startDate: string;
+    leaveDate: string | null;
+    name: string;
+    phone: string;
+    email: string;
+    position: string;
+    location: string;
+    department: string;
+    status: number;
+}
+

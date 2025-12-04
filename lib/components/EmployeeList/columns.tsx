@@ -1,9 +1,19 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
 import { Employee } from "@/lib/types/Employee"
 import { ColumnDef } from "@tanstack/react-table"
+import { Pencil, Trash2 } from "lucide-react"
 
-export const columns: ColumnDef<Employee>[] = [
+interface ColumnOptions {
+  onEdit: (employee: Employee) => void
+  onDelete: (employee: Employee) => void
+}
+
+export const getEmployeeColumns = ({
+  onEdit,
+  onDelete
+}: ColumnOptions): ColumnDef<Employee>[] => [
   {
     accessorKey: "msht",
     header: "MS HT",
@@ -74,5 +84,35 @@ export const columns: ColumnDef<Employee>[] = [
       );
     },
   },
+  {
+    id: "actions",
+    header: "THAO TÁC",
+    cell: ({ row }) => {
+      const employee = row.original
+      return (
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => onEdit(employee)}
+            className="text-blue-600 hover:text-blue-700"
+          >
+            <Pencil className="w-4 h-4 mr-1" />
+            Sửa
+          </Button>
+
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => onDelete(employee)}
+            className="text-red-600 hover:text-red-700"
+          >
+            <Trash2 className="w-4 h-4 mr-1" />
+            Xóa
+          </Button>
+        </div>
+      )
+    }
+  }
 ]
 
